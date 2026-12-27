@@ -180,8 +180,8 @@ export const copy = {
     pageSummaryGdSent: (totalGd: string) => `· ${totalGd} G$ sent`,
   },
   time: {
-    claimScheduleUtc: "daily at 15.00 UTC",
-    claimScheduleShort: "15.00 UTC daily",
+    claimScheduleUtc: "daily at 12.00 UTC",
+    claimScheduleShort: "12.00 UTC daily",
     claimScheduleYourTime: "your time",
   },
   faqs: {
@@ -209,7 +209,7 @@ export const copy = {
       {
         question: "When are GoClaims made?",
         answer:
-          "Every day at 15:00 UTC. G$ is sent to your wallet right after each GoClaim.",
+          "Every day at 12:00 UTC. G$ is sent to your wallet right after each GoClaim.",
       },
       {
         question: "Where does my G$ go?",
@@ -278,7 +278,7 @@ export function formatClaimSchedule(): string {
         now.getUTCFullYear(),
         now.getUTCMonth(),
         now.getUTCDate(),
-        15,
+        12,
         0,
         0
       )
