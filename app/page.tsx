@@ -8,7 +8,7 @@ import { ConnectSignIn } from "@/components/ConnectSignIn";
 import { GettingStartedHero } from "@/components/GettingStartedHero";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useSession } from "@/lib/hooks/useSession";
-import { copy } from "@/lib/copy";
+import { copy, getLandingCopy } from "@/lib/copy";
 
 export default function LandingPage() {
   const router = useRouter();
@@ -64,8 +64,8 @@ export default function LandingPage() {
       <main className="flex-1 flex flex-col min-h-0">
         <div className="flex-1 flex flex-col items-center justify-center py-8">
           <GettingStartedHero
-            headline={copy.landing.headline}
-            subhead={copy.landing.subhead}
+            headline={getLandingCopy().headline}
+            subhead={getLandingCopy().subhead}
             priority
           />
         </div>

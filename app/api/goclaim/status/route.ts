@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { type Address } from "viem";
 import { isAccountCreationEnabled } from "@/lib/accountCreation";
 import { getSession } from "@/lib/auth";
+import {
+  addStoppedClaimPauseDays,
+  canClaimRoot,
+} from "@/lib/goClaimSchedule";
 import { prisma } from "@/lib/prisma";
 import { getLinkStatus, getUbiSchemePauseState } from "@/lib/onchain/eligibility";
 import { resolveGoClaimAccount } from "@/lib/onchain/resolveGoClaimAccount";
@@ -105,6 +109,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       hasGoClaimAccount: false,
       accountCreationEnabled: isAccountCreationEnabled(),
+      goClaimsEnabled: canClaimRoot(user.rootAddress),
       rootAddress: user.rootAddress,
       rootGdBalance,
       rootGdBalanceUsdm,
@@ -152,6 +157,9 @@ export async function GET(request: NextRequest) {
   if (ubiScheme.paused) {
     pauseDays.add(toLocalDateKey(new Date(), timeZone));
   }
+  if (!canClaimRoot(user.rootAddress)) {
+    addStoppedClaimPauseDays(pauseDays, timeZone);
+  }
 
   const claimStreak = computeClaimStreak(
     successfulClaims.map((c) => c.claimedAt),
@@ -177,6 +185,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     hasGoClaimAccount: true,
     accountCreationEnabled: isAccountCreationEnabled(),
+    goClaimsEnabled: canClaimRoot(user.rootAddress),
     rootAddress: user.rootAddress,
     goClaimAccountAddress,
     isCounterfactual: !isDeployed,

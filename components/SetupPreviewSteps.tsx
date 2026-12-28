@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { copy, getSetupSteps } from "@/lib/copy";
 
 export function SetupPreviewSteps() {
   return (
@@ -7,7 +7,7 @@ export function SetupPreviewSteps() {
         {copy.dashboard.setupStepsTitle}
       </h3>
       <ul className="space-y-4">
-        {copy.dashboard.setupSteps.map((step, index) => (
+        {getSetupSteps().map((step, index) => (
           <li key={step.title} className="flex gap-4 min-w-0 items-start">
             <span className="step-badge-todo shrink-0">{index + 1}</span>
             <div className="min-w-0 space-y-1">

@@ -6,6 +6,7 @@ import type { ClaimLog } from "@/components/ClaimHistoryTable";
 export type GoClaimStatus = {
   hasGoClaimAccount: boolean;
   accountCreationEnabled?: boolean;
+  goClaimsEnabled?: boolean;
   rootAddress?: string;
   goClaimAccountAddress?: string;
   goClaimEventLogs?: {

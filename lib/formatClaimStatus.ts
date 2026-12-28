@@ -5,6 +5,7 @@ export type ClaimDisplayStatus = {
 
 const SKIP_REASONS: Record<string, string> = {
   already_claimed: "Claimed",
+  goclaim_stopped: "GoClaims stopped",
   not_whitelisted: "Not verified on GoodDollar",
   no_entitlement: "No GoClaim available yet",
   "No active GoClaim account": "GoClaim account not active",
