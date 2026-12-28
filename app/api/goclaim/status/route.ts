@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import {
   addStoppedClaimPauseDays,
   canClaimRoot,
+  isContinueClaimRoot,
 } from "@/lib/goClaimSchedule";
 import { prisma } from "@/lib/prisma";
 import { getLinkStatus, getUbiSchemePauseState } from "@/lib/onchain/eligibility";
@@ -110,6 +111,7 @@ export async function GET(request: NextRequest) {
       hasGoClaimAccount: false,
       accountCreationEnabled: isAccountCreationEnabled(),
       goClaimsEnabled: canClaimRoot(user.rootAddress),
+      continueClaimRoot: isContinueClaimRoot(user.rootAddress),
       rootAddress: user.rootAddress,
       rootGdBalance,
       rootGdBalanceUsdm,
@@ -186,6 +188,7 @@ export async function GET(request: NextRequest) {
     hasGoClaimAccount: true,
     accountCreationEnabled: isAccountCreationEnabled(),
     goClaimsEnabled: canClaimRoot(user.rootAddress),
+    continueClaimRoot: isContinueClaimRoot(user.rootAddress),
     rootAddress: user.rootAddress,
     goClaimAccountAddress,
     isCounterfactual: !isDeployed,
