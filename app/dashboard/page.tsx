@@ -113,6 +113,7 @@ export default function DashboardPage() {
 
   const linkStatus = status?.linkStatus ?? "pending";
   const goClaimsEnabled = status?.goClaimsEnabled !== false;
+  const continueClaimRoot = status?.continueClaimRoot === true;
   const publicClaimsOpen = isPublicGoClaimPeriod();
   const showError = Boolean(error) && !(error instanceof UnauthorizedError);
   const accountCreationEnabled = status?.accountCreationEnabled !== false;
@@ -228,7 +229,7 @@ export default function DashboardPage() {
                     ? copy.dashboard.subheadStopped
                     : status.ubiSchemePaused
                       ? copy.dashboard.subheadUbiPaused
-                      : publicClaimsOpen
+                      : publicClaimsOpen && !continueClaimRoot
                         ? copy.dashboard.subheadEnding(claimSchedule)
                         : copy.dashboard.subheadActive(claimSchedule)
                   : copy.dashboard.subheadSetup}

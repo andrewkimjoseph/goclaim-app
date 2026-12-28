@@ -7,6 +7,7 @@ export type GoClaimStatus = {
   hasGoClaimAccount: boolean;
   accountCreationEnabled?: boolean;
   goClaimsEnabled?: boolean;
+  continueClaimRoot?: boolean;
   rootAddress?: string;
   goClaimAccountAddress?: string;
   goClaimEventLogs?: {
