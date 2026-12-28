@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: "Frequently asked questions about GoClaim and autopilot GoodDollar UBI.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function FaqsPage() {
   const items = getFaqItems(isAccountCreationEnabled());
 

@@ -3,6 +3,7 @@ import { type Address, type Hex } from "viem";
 import { decryptPrivateKey } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
 import { utcClaimedDate } from "@/lib/claimDate";
+import { canClaimRoot } from "@/lib/goClaimSchedule";
 import { claimUbi } from "@/lib/onchain/claimUbi";
 import { checkUbiClaimEligibility } from "@/lib/onchain/eligibility";
 import { GOOD_DOLLAR_TOKEN_ADDRESS } from "@/lib/onchain/constants";
@@ -49,6 +50,17 @@ export async function processClaim(data: ClaimJobData): Promise<void> {
       userId,
       status: "skipped",
       errorMsg: "No active GoClaim account",
+      waveIndex,
+      claimedDate,
+    });
+    return;
+  }
+
+  if (!canClaimRoot(goClaimWallet.user.rootAddress)) {
+    await createClaimLog(prisma, {
+      userId,
+      status: "skipped",
+      errorMsg: "goclaim_stopped",
       waveIndex,
       claimedDate,
     });

@@ -18,6 +18,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useGoClaimStatus, UnauthorizedError } from "@/lib/hooks/useGoClaimStatus";
 import { useSession } from "@/lib/hooks/useSession";
 import { copy, formatClaimSchedule } from "@/lib/copy";
+import { isPublicGoClaimPeriod } from "@/lib/goClaimSchedule";
 
 const SIGN_OUT_MIN_MS = 500;
 
@@ -111,6 +112,8 @@ export default function DashboardPage() {
   }
 
   const linkStatus = status?.linkStatus ?? "pending";
+  const goClaimsEnabled = status?.goClaimsEnabled !== false;
+  const publicClaimsOpen = isPublicGoClaimPeriod();
   const showError = Boolean(error) && !(error instanceof UnauthorizedError);
   const accountCreationEnabled = status?.accountCreationEnabled !== false;
   const showNoGoClaimAccountSetup = Boolean(
@@ -214,14 +217,20 @@ export default function DashboardPage() {
             <div className="space-y-1">
               <p className="font-display font-bold text-lg text-white tracking-tight">
                 {linkComplete
-                  ? copy.dashboard.headlineActive
+                  ? goClaimsEnabled
+                    ? copy.dashboard.headlineActive
+                    : copy.dashboard.headlineStopped
                   : copy.dashboard.headlineSetup}
               </p>
               <p className="text-sm text-white/80">
                 {linkComplete
-                  ? status.ubiSchemePaused
-                    ? copy.dashboard.subheadUbiPaused
-                    : copy.dashboard.subheadActive(claimSchedule)
+                  ? !goClaimsEnabled
+                    ? copy.dashboard.subheadStopped
+                    : status.ubiSchemePaused
+                      ? copy.dashboard.subheadUbiPaused
+                      : publicClaimsOpen
+                        ? copy.dashboard.subheadEnding(claimSchedule)
+                        : copy.dashboard.subheadActive(claimSchedule)
                   : copy.dashboard.subheadSetup}
               </p>
             </div>
@@ -236,7 +245,9 @@ export default function DashboardPage() {
             <GoClaimStatusCard
               status={
                 linkStatus === "active"
-                  ? "active"
+                  ? goClaimsEnabled
+                    ? "active"
+                    : "stopped"
                   : linkStatus === "linked_other"
                     ? "linked_other"
                     : status.isActive

@@ -1,5 +1,13 @@
+import { isPublicGoClaimPeriod } from "@/lib/goClaimSchedule";
+
 export const ACCOUNT_CREATION_PAUSED_NOTE =
   "GoClaim is not registering new accounts at the moment. Existing accounts are unaffected.";
+
+export const PUBLIC_GOCLAIMS_END_NOTE =
+  "Public GoClaims end after 31 December 2026.";
+
+export const PUBLIC_GOCLAIMS_STOPPED_NOTE =
+  "Public GoClaims stopped after 31 December 2026.";
 
 export const copy = {
   links: {
@@ -87,10 +95,15 @@ export const copy = {
   dashboard: {
     headlineActive: "You're all set",
     headlineSetup: "Welcome back",
+    headlineStopped: "GoClaims have stopped",
     subheadActive: (claimSchedule: string) =>
       `GoClaims run ${claimSchedule}.`,
+    subheadEnding: (claimSchedule: string) =>
+      `GoClaims run ${claimSchedule}. ${PUBLIC_GOCLAIMS_END_NOTE}`,
     subheadUbiPaused:
       "GoodDollar UBI is paused. Today's GoClaim was skipped — you'll receive G$ when claiming resumes.",
+    subheadStopped:
+      `${PUBLIC_GOCLAIMS_STOPPED_NOTE} You can still view your GoClaim history.`,
     subheadSetup: "Link to GoodDollar to start GoClaiming.",
     loading: "Loading...",
     setupGoClaim: "Set up GoClaim account",
@@ -163,6 +176,10 @@ export const copy = {
     inactive: {
       label: "Paused",
       description: "GoClaiming is turned off.",
+    },
+    stopped: {
+      label: "Stopped",
+      description: PUBLIC_GOCLAIMS_STOPPED_NOTE,
     },
   },
   goClaimHistory: {
@@ -240,7 +257,55 @@ export type FaqItem = { question: string; answer: string };
 const ACCOUNT_CREATION_FAQ_Q = "Can I create a new GoClaim account?";
 const SETUP_FAQ_Q = "How does setup work?";
 
-export function getFaqItems(accountCreationEnabled: boolean): FaqItem[] {
+const WHAT_IS_FAQ_Q = "What is GoClaim?";
+const WHEN_FAQ_Q = "When are GoClaims made?";
+const COME_BACK_FAQ_Q = "Do I need to come back every day?";
+
+export function getLandingCopy(now: Date = new Date()): {
+  headline: string;
+  subhead: string;
+} {
+  if (isPublicGoClaimPeriod(now)) {
+    return {
+      headline: copy.landing.headline,
+      subhead: `${copy.landing.subhead} ${PUBLIC_GOCLAIMS_END_NOTE}`,
+    };
+  }
+
+  return {
+    headline: copy.dashboard.headlineStopped,
+    subhead: `${PUBLIC_GOCLAIMS_STOPPED_NOTE} Sign in to view your GoClaim history.`,
+  };
+}
+
+export function getSetupSteps(now: Date = new Date()) {
+  if (isPublicGoClaimPeriod(now)) {
+    return copy.dashboard.setupSteps.map((step) =>
+      step.title === "Daily GoClaims"
+        ? {
+            ...step,
+            description: `G$ is sent to your wallet daily. ${PUBLIC_GOCLAIMS_END_NOTE}`,
+          }
+        : { ...step }
+    );
+  }
+
+  return copy.dashboard.setupSteps.map((step) =>
+    step.title === "Daily GoClaims"
+      ? {
+          ...step,
+          title: "GoClaims stopped",
+          description: PUBLIC_GOCLAIMS_STOPPED_NOTE,
+        }
+      : { ...step }
+  );
+}
+
+export function getFaqItems(
+  accountCreationEnabled: boolean,
+  now: Date = new Date()
+): FaqItem[] {
+  const publicClaimsOpen = isPublicGoClaimPeriod(now);
   const accountCreationFaq: FaqItem = {
     question: ACCOUNT_CREATION_FAQ_Q,
     answer: accountCreationEnabled
@@ -248,12 +313,36 @@ export function getFaqItems(accountCreationEnabled: boolean): FaqItem[] {
       : `${ACCOUNT_CREATION_PAUSED_NOTE} You can still sign in and finish setup if you already have a GoClaim account.`,
   };
 
-  const items = copy.faqs.items.map((item) => {
+  const items: FaqItem[] = copy.faqs.items.map((item) => {
     if (item.question === SETUP_FAQ_Q && !accountCreationEnabled) {
       return {
         ...item,
         answer:
           "If you already have a GoClaim account: connect your wallet, sign in, then link your GoClaim account to GoodDollar once. New account registration is paused at the moment.",
+      };
+    }
+    if (item.question === WHAT_IS_FAQ_Q) {
+      return {
+        ...item,
+        answer: publicClaimsOpen
+          ? `${item.answer} ${PUBLIC_GOCLAIMS_END_NOTE}`
+          : `${PUBLIC_GOCLAIMS_STOPPED_NOTE} You can still sign in to view your GoClaim history.`,
+      };
+    }
+    if (item.question === WHEN_FAQ_Q) {
+      return {
+        ...item,
+        answer: publicClaimsOpen
+          ? `Every day at 12:00 UTC through 31 December 2026. G$ is sent to your wallet right after each GoClaim.`
+          : PUBLIC_GOCLAIMS_STOPPED_NOTE,
+      };
+    }
+    if (item.question === COME_BACK_FAQ_Q) {
+      return {
+        ...item,
+        answer: publicClaimsOpen
+          ? `No. After setup, GoClaim handles daily GoClaims automatically through 31 December 2026. Check your dashboard anytime to see GoClaim history.`
+          : "Public GoClaims have stopped. Sign in anytime to see your GoClaim history.",
       };
     }
     return { ...item };

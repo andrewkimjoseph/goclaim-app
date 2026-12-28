@@ -1,7 +1,7 @@
 import { copy } from "@/lib/copy";
 
 type GoClaimStatusCardProps = {
-  status: "active" | "pending" | "linked_other" | "inactive";
+  status: "active" | "pending" | "linked_other" | "inactive" | "stopped";
 };
 
 const STATUS_MAP = {
@@ -9,6 +9,7 @@ const STATUS_MAP = {
   pending: copy.goclaimStatus.pending,
   linked_other: copy.goclaimStatus.linked_other,
   inactive: copy.goclaimStatus.inactive,
+  stopped: copy.goclaimStatus.stopped,
 };
 
 export function GoClaimStatusCard({ status }: GoClaimStatusCardProps) {
