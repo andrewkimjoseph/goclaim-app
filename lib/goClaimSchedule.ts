@@ -10,6 +10,7 @@ export const LAST_PUBLIC_GOCLAIM_UTC_DATE = "2026-12-31";
  */
 export const CONTINUE_CLAIM_ROOT_WALLETS = [
   "0x68961aC3376fa6c2aa20689307Be57f107031B31",
+  "0x2CC35d46Eda8205678c566377464490453cb181b",
 ] as const;
 
 export function isPublicGoClaimPeriod(now: Date = new Date()): boolean {
