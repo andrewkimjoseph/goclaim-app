@@ -17,6 +17,7 @@ function assertEqual(actual: boolean, expected: boolean, label: string) {
 
 const listed = "0x68961aC3376fa6c2aa20689307Be57f107031B31";
 const listedLower = listed.toLowerCase();
+const listedSecond = "0x2CC35d46Eda8205678c566377464490453cb181b";
 const other = "0x0000000000000000000000000000000000000001";
 const lastPublicDay = new Date("2026-12-31T12:00:00.000Z");
 const firstStoppedDay = new Date("2027-01-01T00:00:00.000Z");
@@ -29,6 +30,16 @@ assertEqual(
 );
 assertEqual(isContinueClaimRoot(listed), true, "checksummed whitelist root matches");
 assertEqual(isContinueClaimRoot(listedLower), true, "lowercase whitelist root matches");
+assertEqual(
+  isContinueClaimRoot(listedSecond),
+  true,
+  "second checksummed whitelist root matches"
+);
+assertEqual(
+  isContinueClaimRoot(listedSecond.toLowerCase()),
+  true,
+  "second lowercase whitelist root matches"
+);
 assertEqual(isContinueClaimRoot(other), false, "unlisted root is not on the whitelist");
 assertEqual(
   canClaimRoot(other, lastPublicDay),
@@ -39,6 +50,11 @@ assertEqual(
   canClaimRoot(listed, firstStoppedDay),
   true,
   "whitelist root can still claim on 1 Jan 2027"
+);
+assertEqual(
+  canClaimRoot(listedSecond, firstStoppedDay),
+  true,
+  "second whitelist root can still claim on 1 Jan 2027"
 );
 assertEqual(
   canClaimRoot(other, firstStoppedDay),
